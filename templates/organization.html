@@ -1,0 +1,328 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    .org-setup-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .org-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .org-title {
+        color: var(--primary-color);
+        font-size: 2.2rem;
+        margin-bottom: 1rem;
+    }
+
+    .org-description {
+        color: var(--dark-gray);
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+
+    .setup-form {
+        background-color: var(--white);
+        border-radius: 10px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .select-container {
+        position: relative;
+    }
+
+    .select-container::after {
+        content: '\f078';
+        font-family: 'Font Awesome 5 Free';
+        font-weight: 900;
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: var(--primary-color);
+    }
+
+    .form-select {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 40px;
+    }
+
+    .file-upload {
+        border: 2px dashed #ddd;
+        border-radius: 6px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .file-upload:hover {
+        border-color: var(--primary-color);
+    }
+
+    .file-upload-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .file-upload-text {
+        margin-bottom: 1rem;
+        color: var(--dark-gray);
+    }
+
+    .file-upload-input {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .file-name {
+        display: none;
+        background-color: var(--light-blue);
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        margin-top: 1rem;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        border: none;
+        border-radius: 6px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 1rem;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    .submit-btn:disabled {
+        background: #cccccc;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .error-message {
+        color: #e74c3c;
+        padding: 1rem;
+        background-color: #fadbd8;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .error-message i {
+        margin-right: 10px;
+        font-size: 1.2rem;
+    }
+
+    /* Loading indicator */
+    .loading {
+        display: none;
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 5px solid rgba(52, 152, 219, 0.2);
+        border-radius: 50%;
+        border-top-color: var(--primary-color);
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<div class="org-setup-container">
+    <div class="org-header">
+        <h1 class="org-title">Organization Setup</h1>
+        <p class="org-description">
+            Start providing intelligent customer service by uploading your documents.
+            Our system will process your information to better assist your customers.
+        </p>
+    </div>
+
+    {% if error %}
+    <div class="error-message">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="setup-form">
+        <form method="POST" enctype="multipart/form-data" id="organizationForm">
+            <div class="form-group">
+                <label for="organization_name" class="form-label">Organization Name</label>
+                <input type="text" id="organization_name" name="organization_name" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="organization_type" class="form-label">Organization Type</label>
+                <div class="select-container">
+                    <select id="organization_type" name="organization_type" class="form-control form-select" required>
+                        <option value="" disabled selected>Select organization type</option>
+                        <option value="ecommerce" {% if org_type == 'ecommerce' %}selected{% endif %}>E-commerce</option>
+                        <option value="telecom" {% if org_type == 'telecom' %}selected{% endif %}>Telecom/SIM Network</option>
+                        <option value="tech_support" {% if org_type == 'tech_support' %}selected{% endif %}>Tech Support</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Upload Documentation</label>
+                <div class="file-upload" id="fileUploadBox">
+                    <div class="file-upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <p class="file-upload-text">Drag & drop your PDF file here or click to browse</p>
+                    <p>Supported formats: PDF, DOCX, TXT</p>
+                    <input type="file" name="document" id="documentFile" class="file-upload-input" accept=".pdf,.docx,.txt" required>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <i class="fas fa-paper-plane"></i> Submit Documentation
+            </button>
+        </form>
+    </div>
+
+    <div class="loading" id="loadingIndicator">
+        <div class="spinner"></div>
+        <p>Processing your documents...</p>
+        <p class="text-muted">This may take a few moments</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('documentFile');
+        const fileNameDisplay = document.getElementById('fileName');
+        const fileUploadBox = document.getElementById('fileUploadBox');
+        const organizationForm = document.getElementById('organizationForm');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Show file name when selected
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                fileNameDisplay.style.display = 'block';
+                fileNameDisplay.textContent = this.files[0].name;
+                
+                // Animate the upload box
+                fileUploadBox.style.borderColor = 'var(--primary-color)';
+                fileUploadBox.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+            } else {
+                fileNameDisplay.style.display = 'none';
+                fileUploadBox.style.borderColor = '#ddd';
+                fileUploadBox.style.backgroundColor = 'transparent';
+            }
+        });
+
+        // Drag and drop functionality
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileUploadBox.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileUploadBox.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileUploadBox.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            fileUploadBox.style.borderColor = 'var(--primary-color)';
+            fileUploadBox.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
+        }
+
+        function unhighlight() {
+            fileUploadBox.style.borderColor = '#ddd';
+            fileUploadBox.style.backgroundColor = 'transparent';
+        }
+
+        fileUploadBox.addEventListener('drop', function(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            
+            // Trigger change event
+            const event = new Event('change');
+            fileInput.dispatchEvent(event);
+        });
+
+        // Form submission
+        organizationForm.addEventListener('submit', function(e) {
+            // Show loading indicator
+            organizationForm.style.display = 'none';
+            loadingIndicator.style.display = 'block';
+            submitBtn.disabled = true;
+            
+            // Form will submit naturally after these UI changes
+        });
+    });
+</script>
+{% endblock %}

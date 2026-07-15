@@ -1,0 +1,965 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    /* Your existing CSS styles */
+    :root {
+        --primary-color: #3498db;
+        --secondary-color: #2980b9;
+        --white: #ffffff;
+        --light-gray: #f5f7fa;
+        --dark-gray: #34495e;
+    }
+
+    .customer-care-container {
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Animated background */
+    .bg-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.05), rgba(255, 255, 255, 0.1));
+        overflow: hidden;
+    }
+
+    .bg-bubble {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(52, 152, 219, 0.1);
+        animation: float 15s infinite ease-in-out;
+    }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(5%, 15%) rotate(5deg); }
+        50% { transform: translate(10%, 5%) rotate(0deg); }
+        75% { transform: translate(5%, -5%) rotate(-5deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .cc-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        animation: fadeInDown 0.8s ease-out;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .cc-title {
+        color: var(--primary-color);
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        text-shadow: 0 2px 10px rgba(52, 152, 219, 0.2);
+    }
+
+    .cc-description {
+        color: var(--dark-gray);
+        line-height: 1.6;
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+    }
+
+    .service-selection {
+        background-color: var(--white);
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        text-align: center;
+        transform: translateY(0);
+        transition: transform 0.3s, box-shadow 0.3s;
+        animation: fadeIn 0.8s ease-out 0.2s both;
+    }
+
+    .service-selection:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(52, 152, 219, 0.15);
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    .selection-title {
+        color: var(--primary-color);
+        font-size: 1.6rem;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+    }
+
+    .organization-selector {
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .select-container {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .select-container::after {
+        content: '\f078';
+        font-family: 'Font Awesome 5 Free';
+        font-weight: 900;
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: var(--primary-color);
+        transition: transform 0.3s;
+    }
+
+    .select-container:hover::after {
+        transform: translateY(-50%) rotate(180deg);
+    }
+
+    .form-select {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        padding-right: 40px;
+        background-color: var(--white);
+        cursor: pointer;
+    }
+
+    .form-select:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+    }
+
+    .submit-btn {
+        padding: 1rem 2rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .submit-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: all 0.6s;
+        z-index: -1;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+    }
+
+    .submit-btn:hover::before {
+        left: 100%;
+    }
+
+    .submit-btn:disabled {
+        background: #cccccc;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .submit-btn:disabled::before {
+        display: none;
+    }
+
+    .chat-interface {
+        background-color: var(--white);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        height: 600px;
+        display: flex;
+        flex-direction: column;
+        animation: slideUp 0.8s ease-out;
+        transition: box-shadow 0.3s;
+    }
+
+    .chat-interface:hover {
+        box-shadow: 0 15px 40px rgba(52, 152, 219, 0.2);
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .chat-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        padding: 1.2rem;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .chat-title {
+        margin-left: 12px;
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+
+    .chat-messages {
+        flex: 1;
+        padding: 1.5rem;
+        overflow-y: auto;
+        background-color: #f9fafc;
+        scroll-behavior: smooth;
+    }
+
+    .message {
+        margin-bottom: 1.2rem;
+        max-width: 85%;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .message-content {
+        padding: 1rem 1.2rem;
+        border-radius: 18px;
+        line-height: 1.5;
+        position: relative;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .user-message {
+        margin-left: auto;
+    }
+
+    .user-message .message-content {
+        background-color: var(--primary-color);
+        color: var(--white);
+        border-bottom-right-radius: 5px;
+    }
+
+    .user-message .message-content::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        right: -10px;
+        width: 20px;
+        height: 20px;
+        background: var(--primary-color);
+        border-bottom-left-radius: 15px;
+        transform: skew(10deg, 10deg);
+        z-index: -1;
+        display: none; /* Hidden by default, enable for message tails */
+    }
+
+    .bot-message {
+        margin-right: auto;
+    }
+
+    .bot-message .message-content {
+        background-color: #e9ecef;
+        color: var(--dark-gray);
+        border-bottom-left-radius: 5px;
+    }
+
+    .bot-message .message-content::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: -10px;
+        width: 20px;
+        height: 20px;
+        background: #e9ecef;
+        border-bottom-right-radius: 15px;
+        transform: skew(-10deg, -10deg);
+        z-index: -1;
+        display: none; /* Hidden by default, enable for message tails */
+    }
+
+    .chat-input {
+        padding: 1.2rem;
+        border-top: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        background-color: var(--white);
+    }
+
+    .text-input {
+        flex: 1;
+        padding: 15px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 30px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .text-input:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+    }
+
+    .voice-btn {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        border: none;
+        border-radius: 50%;
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+    }
+
+    .voice-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    .voice-btn.recording {
+        animation: pulse 1.5s infinite;
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7);
+        }
+        70% {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+        }
+        100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+        }
+    }
+
+    .send-btn {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        border: none;
+        border-radius: 50%;
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+    }
+
+    .send-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    .loading-indicator {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: var(--white);
+        animation: spin 1s linear infinite;
+        margin-right: 10px;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Initial message animation */
+    .welcome-message {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.8s forwards 0.5s;
+    }
+
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+        display: none;
+        margin-bottom: 1rem;
+        background-color: #e9ecef;
+        padding: 15px;
+        border-radius: 18px;
+        width: fit-content;
+        max-width: 100px;
+        margin-right: auto;
+    }
+
+    .typing-indicator span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--dark-gray);
+        display: inline-block;
+        margin: 0 2px;
+        opacity: 0.7;
+    }
+
+    .typing-indicator span:nth-child(1) {
+        animation: bounce 1s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) {
+        animation: bounce 1s infinite 0.2s;
+    }
+
+    .typing-indicator span:nth-child(3) {
+        animation: bounce 1s infinite 0.4s;
+    }
+
+    @keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    /* Voice visualizer */
+    .voice-visualizer {
+        display: none;
+        height: 40px;
+        width: 100%;
+        margin: 10px 0;
+        text-align: center;
+    }
+
+    .voice-visualizer .bar {
+        background: var(--primary-color);
+        width: 3px;
+        height: 5px;
+        display: inline-block;
+        margin: 0 1px;
+        border-radius: 1px;
+        animation: voice-wave 0.5s infinite ease-in-out;
+    }
+
+    .voice-visualizer .bar:nth-child(2n) {
+        animation-delay: 0.1s;
+    }
+
+    .voice-visualizer .bar:nth-child(3n) {
+        animation-delay: 0.2s;
+    }
+
+    .voice-visualizer .bar:nth-child(4n) {
+        animation-delay: 0.3s;
+    }
+
+    .voice-visualizer .bar:nth-child(5n) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes voice-wave {
+        0% {
+            height: 5px;
+        }
+        50% {
+            height: 30px;
+        }
+        100% {
+            height: 5px;
+        }
+    }
+
+    /* Status text for speech recognition */
+    .status-text {
+        text-align: center;
+        color: var(--primary-color);
+        font-size: 0.9rem;
+        margin-top: 5px;
+        font-style: italic;
+        display: none;
+    }
+
+    /* Toast notifications */
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: rgba(52, 152, 219, 0.9);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: all 0.3s;
+    }
+
+    .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .toast.error {
+        background-color: rgba(231, 76, 60, 0.9);
+    }
+
+    .toast.success {
+        background-color: rgba(46, 204, 113, 0.9);
+    }
+
+    /* Auto-scroll indicator */
+    .scroll-to-bottom {
+        position: absolute;
+        bottom: 70px;
+        right: 20px;
+        background-color: var(--primary-color);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        opacity: 0.7;
+        transition: all 0.3s;
+    }
+
+    .scroll-to-bottom:hover {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+</style>
+
+<div class="bg-animation">
+    <!-- Animated background bubbles -->
+    <div class="bg-bubble" style="width: 300px; height: 300px; top: 10%; left: 10%; opacity: 0.05;"></div>
+    <div class="bg-bubble" style="width: 200px; height: 200px; top: 40%; left: 30%; opacity: 0.03;"></div>
+    <div class="bg-bubble" style="width: 150px; height: 150px; top: 70%; left: 20%; opacity: 0.05;"></div>
+    <div class="bg-bubble" style="width: 250px; height: 250px; top: 30%; left: 70%; opacity: 0.05;"></div>
+    <div class="bg-bubble" style="width: 180px; height: 180px; top: 60%; left: 80%; opacity: 0.03;"></div>
+</div>
+
+<div class="customer-care-container">
+    <div class="cc-header">
+        <h1 class="cc-title">Customer Care</h1>
+        <p class="cc-description">
+            Get personalized assistance with your queries. 
+            Our intelligent system is ready to help you with accurate information.
+            Speak or type your questions for immediate support.
+        </p>
+    </div>
+
+    <div class="service-selection" id="serviceSelection">
+        <h2 class="selection-title">Select a Service</h2>
+        <div class="organization-selector">
+            <div class="select-container">
+                <select id="organizationType" class="form-select">
+                    <option value="" disabled selected>Choose a service type</option>
+                    {% for org_type in org_types %}
+                    <option value="{{ org_type }}">{{ org_type|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button id="startConversationBtn" class="submit-btn" disabled>
+                <i class="fas fa-headset"></i> Start Conversation
+            </button>
+        </div>
+    </div>
+
+    <div class="chat-interface" id="chatInterface" style="display: none;">
+        <div class="chat-header">
+            <i class="fas fa-robot"></i>
+            <span class="chat-title" id="chatTitle">Customer Support</span>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be added here dynamically -->
+            <div class="message bot-message welcome-message">
+                <div class="message-content">
+                    <p>👋 Hello! I'm your virtual assistant. How can I help you today? You can type your question or click the microphone button to speak.</p>
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- Voice visualization and status -->
+        <div class="voice-visualizer" id="voiceVisualizer">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+        <div class="status-text" id="statusText">Listening...</div>
+        
+        <div class="chat-input">
+            <input type="text" class="text-input" id="messageInput" placeholder="Type your question here..." autofocus>
+            <button class="voice-btn" id="voiceBtn" title="Voice Input">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button class="send-btn" id="sendBtn" title="Send Message">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scroll to bottom indicator -->
+    <div class="scroll-to-bottom" id="scrollToBottom">
+        <i class="fas fa-arrow-down"></i>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Elements
+        const organizationType = document.getElementById('organizationType');
+        const startConversationBtn = document.getElementById('startConversationBtn');
+        const serviceSelection = document.getElementById('serviceSelection');
+        const chatInterface = document.getElementById('chatInterface');
+        const chatTitle = document.getElementById('chatTitle');
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const voiceVisualizer = document.getElementById('voiceVisualizer');
+        const statusText = document.getElementById('statusText');
+        const toast = document.getElementById('toast');
+        const scrollToBottom = document.getElementById('scrollToBottom');
+        
+        // Speech recognition variables
+        let recognition = null;
+        let isRecording = false;
+        let speechSynthesis = window.speechSynthesis;
+        let isSpeechSynthesisSupported = 'speechSynthesis' in window;
+        
+        // Initialize speech recognition if available
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                setupRecognition();
+                return true;
+            } else if ('SpeechRecognition' in window) {
+                recognition = new SpeechRecognition();
+                setupRecognition();
+                return true;
+            } else {
+                showToast('Speech recognition is not supported in this browser', 'error');
+                return false;
+            }
+        }
+        
+        // Setup recognition properties
+        function setupRecognition() {
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = function() {
+                isRecording = true;
+                voiceBtn.classList.add('recording');
+                voiceBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                voiceVisualizer.style.display = 'block';
+                statusText.style.display = 'block';
+                statusText.textContent = 'Listening...';
+            };
+            
+            recognition.onresult = function(event) {
+                let transcript = event.results[0][0].transcript;
+                messageInput.value = transcript;
+                
+                // Hide visualizer and status
+                voiceVisualizer.style.display = 'none';
+                statusText.style.display = 'none';
+                
+                // Auto-send after recording
+                setTimeout(() => {
+                    sendMessage();
+                }, 500);
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error', event.error);
+                stopRecording();
+                showToast('Speech recognition error: ' + event.error, 'error');
+            };
+            
+            recognition.onend = function() {
+                stopRecording();
+            };
+        }
+        
+        // Stop recording
+        function stopRecording() {
+            isRecording = false;
+            voiceBtn.classList.remove('recording');
+            voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            voiceVisualizer.style.display = 'none';
+            statusText.style.display = 'none';
+        }
+        
+        // Text to speech function
+        function speakResponse(text) {
+            if (!isSpeechSynthesisSupported) return;
+            
+            // Cancel any ongoing speech
+            speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            
+            speechSynthesis.speak(utterance);
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            toast.textContent = message;
+            toast.className = 'toast show';
+            
+            if (type === 'error') {
+                toast.classList.add('error');
+            } else if (type === 'success') {
+                toast.classList.add('success');
+            }
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        }
+        
+        // Enable/disable the start button based on service selection
+        organizationType.addEventListener('change', function() {
+            startConversationBtn.disabled = !this.value;
+        });
+        
+        // Start conversation button click
+        startConversationBtn.addEventListener('click', function() {
+            const selectedOrgType = organizationType.value;
+            if (!selectedOrgType) return;
+            
+            startConversationBtn.innerHTML = '<div class="loading-indicator"></div> Starting...';
+            startConversationBtn.disabled = true;
+            
+            // Send AJAX request to select organization
+            fetch('/select_organization', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    organization_type: selectedOrgType
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Hide service selection and show chat interface
+                    serviceSelection.style.display = 'none';
+                    chatInterface.style.display = 'flex';
+                    
+                    // Update chat title with organization name
+                    chatTitle.textContent = data.organization.name || selectedOrgType + ' Support';
+                    
+                    // Scroll to the bottom of the chat
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                    // Initialize speech recognition
+                    initSpeechRecognition();
+                    
+                    // Focus the input field
+                    messageInput.focus();
+                    
+                    // Show success toast
+                    showToast('Connected to ' + (data.organization.name || selectedOrgType + ' Support'), 'success');
+                } else {
+                    startConversationBtn.innerHTML = '<i class="fas fa-headset"></i> Start Conversation';
+                    startConversationBtn.disabled = false;
+                    showToast(data.message || 'Failed to select organization. Please try again.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                startConversationBtn.innerHTML = '<i class="fas fa-headset"></i> Start Conversation';
+                startConversationBtn.disabled = false;
+                showToast('An error occurred. Please try again.', 'error');
+            });
+        });
+        
+        // Send message function
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            
+            // Clear input field
+            messageInput.value = '';
+            
+            // Show typing indicator
+            typingIndicator.style.display = 'block';
+            
+            // Send message to server
+            fetch('/process_query', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    query: message
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+                
+                if (data.success) {
+                    // Add bot response to chat
+                    addMessage(data.answer, 'bot');
+                    
+                    // Text to speech for bot response
+                    speakResponse(data.answer);
+                } else {
+                    // Add error message
+                    const errorMsg = "I'm sorry, I couldn't process your request. " + (data.message || "Please try again.");
+                    addMessage(errorMsg, 'bot');
+                    speakResponse(errorMsg);
+                }
+            })
+            .catch(error => {
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+                
+                console.error('Error:', error);
+                // Add error message
+                const errorMsg = "I'm sorry, an error occurred. Please try again.";
+                addMessage(errorMsg, 'bot');
+                speakResponse(errorMsg);
+            });
+        }
+        
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+            
+            const messageContent = document.createElement('div');
+            messageContent.classList.add('message-content');
+            messageContent.innerHTML = `<p>${text}</p>`;
+            
+            messageDiv.appendChild(messageContent);
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to the bottom of the chat
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Voice button click
+        voiceBtn.addEventListener('click', function() {
+            if (!recognition) {
+                showToast('Speech recognition not initialized', 'error');
+                return;
+            }
+            
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        });
+        
+        // Send button click
+        sendBtn.addEventListener('click', function() {
+            sendMessage();
+        });
+        
+        // Enter key press in input field
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    .hero-section {
+        text-align: center;
+        padding: 2rem 1rem 3rem;
+        background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)), 
+                    url('https://images.unsplash.com/photo-1557426272-fc759fdf7a8d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+        background-size: cover;
+        background-position: center;
+        border-radius: 10px;
+        margin-bottom: 3rem;
+        animation: fadeIn 1s ease-in-out;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        position: relative;
+        display: inline-block;
+    }
+
+    .hero-title::after {
+        content: '';
+        position: absolute;
+        width: 70%;
+        height: 3px;
+        background-color: var(--primary-color);
+        bottom: -10px;
+        left: 15%;
+    }
+
+    .hero-description {
+        max-width: 800px;
+        margin: 0 auto 2rem;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: var(--dark-gray);
+    }
+
+    .buttons-container {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .action-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem 2rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        border: none;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        min-width: 250px;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    .action-button:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+    }
+
+    .action-button i {
+        margin-right: 10px;
+        font-size: 1.2rem;
+    }
+
+    .features-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .feature-card {
+        background-color: var(--white);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.2);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-title {
+        font-size: 1.4rem;
+        margin-bottom: 1rem;
+        color: var(--primary-color);
+    }
+
+    .feature-description {
+        color: var(--dark-gray);
+        line-height: 1.6;
+    }
+
+    /* Animation for features */
+    .feature-card {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 0.5s forwards;
+    }
+
+    .feature-card:nth-child(1) {
+        animation-delay: 0.2s;
+    }
+
+    .feature-card:nth-child(2) {
+        animation-delay: 0.4s;
+    }
+
+    .feature-card:nth-child(3) {
+        animation-delay: 0.6s;
+    }
+
+    @keyframes fadeUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .buttons-container {
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+    }
+</style>
+
+<div class="hero-section">
+    <h1 class="hero-title">Welcome to CustomerCare Connect</h1>
+    <p class="hero-description">
+        A comprehensive platform connecting organizations and customers for seamless support experience. 
+        Upload your documents, use our intelligent query system, and provide excellent customer service.
+    </p>
+    
+    <div class="buttons-container">
+        <a href="/organization" class="action-button">
+            <i class="fas fa-building"></i>
+            Get Started as Organization
+        </a>
+        <a href="/customer_care" class="action-button">
+            <i class="fas fa-phone-alt"></i>
+            Call Customer Care
+        </a>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-robot"></i>
+        </div>
+        <h3 class="feature-title">Intelligent Assistance</h3>
+        <p class="feature-description">
+            Our AI-powered system processes your documents and provides accurate information to answer customer queries instantly.
+        </p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-microphone-alt"></i>
+        </div>
+        <h3 class="feature-title">Voice Interaction</h3>
+        <p class="feature-description">
+            Customers can speak their queries naturally, and our system will understand and respond with relevant information.
+        </p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-file-alt"></i>
+        </div>
+        <h3 class="feature-title">Document Management</h3>
+        <p class="feature-description">
+            Organizations can easily upload their documents, which are processed and indexed for quick information retrieval.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add any page-specific JavaScript here
+        
+        // Smooth scrolling for anchor links
+        const scrollLinks = document.querySelectorAll('a[href^="#"]');
+        scrollLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

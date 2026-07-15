@@ -1,0 +1,215 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    .success-container {
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .success-icon {
+        font-size: 5rem;
+        color: #2ecc71;
+        margin-bottom: 1.5rem;
+        animation: bounceIn 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000);
+    }
+
+    @keyframes bounceIn {
+        0%, 20%, 40%, 60%, 80%, 100% {
+            transition-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+        }
+        0% {
+            opacity: 0;
+            transform: scale3d(0.3, 0.3, 0.3);
+        }
+        20% {
+            transform: scale3d(1.1, 1.1, 1.1);
+        }
+        40% {
+            transform: scale3d(0.9, 0.9, 0.9);
+        }
+        60% {
+            opacity: 1;
+            transform: scale3d(1.03, 1.03, 1.03);
+        }
+        80% {
+            transform: scale3d(0.97, 0.97, 0.97);
+        }
+        100% {
+            opacity: 1;
+            transform: scale3d(1, 1, 1);
+        }
+    }
+
+    .success-title {
+        font-size: 2.2rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .success-message {
+        color: var(--dark-gray);
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+
+    .org-details {
+        background-color: var(--light-blue);
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: inline-block;
+        min-width: 300px;
+    }
+
+    .org-info {
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .org-id {
+        background-color: rgba(52, 152, 219, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.9rem;
+    }
+
+    .questions-section {
+        margin-top: 2rem;
+        background-color: var(--white);
+        border-radius: 10px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        text-align: left;
+    }
+
+    .questions-title {
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+        text-align: center;
+    }
+
+    .questions-list {
+        list-style: none;
+    }
+
+    .question-item {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+    }
+
+    .question-item:last-child {
+        border-bottom: none;
+    }
+
+    .question-item:hover {
+        background-color: var(--light-blue);
+        transform: translateX(5px);
+    }
+
+    .question-icon {
+        margin-right: 1rem;
+        color: var(--primary-color);
+    }
+
+    .action-buttons {
+        margin-top: 2rem;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 1rem 2rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        border: none;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        margin: 0 0.5rem;
+    }
+
+    .action-button.secondary {
+        background: var(--light-gray);
+        color: var(--dark-gray);
+    }
+
+    .action-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    .action-button.secondary:hover {
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .action-button i {
+        margin-right: 10px;
+    }
+</style>
+
+<div class="success-container">
+    <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    
+    <h1 class="success-title">Setup Complete!</h1>
+    <p class="success-message">
+        Your organization has been successfully registered and your documents have been processed.
+        The system is now ready to answer customer queries based on your uploaded information.
+    </p>
+    
+    <div class="org-details">
+        <p class="org-info"><strong>Organization Type:</strong> {{ org_type|title }}</p>
+        <p class="org-info"><strong>Organization ID:</strong></p>
+        <p class="org-id">{{ org_id }}</p>
+        <p class="org-info text-muted">Keep this ID for your records</p>
+    </div>
+    
+    <div class="questions-section">
+        <h2 class="questions-title">Common Questions Your Customers Might Ask</h2>
+        <ul class="questions-list">
+            {% for question in questions %}
+            <li class="question-item">
+                <span class="question-icon"><i class="fas fa-question-circle"></i></span>
+                {{ question }}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <div class="action-buttons">
+        <a href="/" class="action-button">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+        <a href="/organization" class="action-button secondary">
+            <i class="fas fa-plus-circle"></i> Add Another Organization
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add animation to list items
+        const questionItems = document.querySelectorAll('.question-item');
+        questionItems.forEach((item, index) => {
+            item.style.opacity = 0;
+            setTimeout(() => {
+                item.style.transition = 'opacity 0.5s ease, transform 0.3s ease';
+                item.style.opacity = 1;
+            }, 300 + (index * 100));
+        });
+    });
+</script>
+{% endblock %}
